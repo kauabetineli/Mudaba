@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HiTabs</title>
+  <title>Mudaba</title>
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
@@ -19,8 +19,8 @@
         <path d="M12 8 L16 12 L12 16 L8 12 Z" fill="white" opacity=".95"/>
       </svg>
       <div>
-        <h1 class="header__title">HiTabs</h1>
-        <p class="header__subtitle">Auto Tab Switcher</p>
+        <h1 class="header__title">Mudaba</h1>
+        <p class="header__subtitle">Mudador de Aba</p>
       </div>
     </div>
     <span id="status-badge" class="badge badge--stopped">Parado</span>
@@ -56,6 +56,21 @@
       </div>
     </div>
     <p id="interval-hint" class="hint hint--error" hidden>⚠ O intervalo mínimo é 1 segundo.</p>
+  </section>
+
+  <!-- ── Options ── -->
+  <section class="section">
+    <h2 class="section__title">Opções</h2>
+    <div class="option-row">
+      <div class="option-info">
+        <span class="option-label">Auto-refresh ao sair da guia</span>
+        <span class="option-desc">Recarrega a guia anterior após cada troca</span>
+      </div>
+      <label class="toggle" title="Ativar auto-refresh">
+        <input type="checkbox" id="chk-auto-refresh" />
+        <span class="toggle__track"><span class="toggle__thumb"></span></span>
+      </label>
+    </div>
   </section>
 
   <!-- ── Footer / CTA ── -->

@@ -12,6 +12,7 @@ const hoursInput     = document.getElementById('inp-hours');
 const minutesInput   = document.getElementById('inp-minutes');
 const secondsInput   = document.getElementById('inp-seconds');
 const intervalHint   = document.getElementById('interval-hint');
+const chkAutoRefresh = document.getElementById('chk-auto-refresh');
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -77,13 +78,14 @@ const FALLBACK_FAVICON =
 async function loadTabs() {
   const [tabs, stored] = await Promise.all([
     chrome.tabs.query({ currentWindow: true }),
-    chrome.storage.local.get(['selectedTabIds', 'hours', 'minutes', 'seconds']),
+    chrome.storage.local.get(['selectedTabIds', 'hours', 'minutes', 'seconds', 'autoRefresh']),
   ]);
 
   // Restore timer inputs
-  if (stored.hours   !== undefined) hoursInput.value   = stored.hours;
-  if (stored.minutes !== undefined) minutesInput.value = stored.minutes;
-  if (stored.seconds !== undefined) secondsInput.value = stored.seconds;
+  if (stored.hours        !== undefined) hoursInput.value        = stored.hours;
+  if (stored.minutes      !== undefined) minutesInput.value      = stored.minutes;
+  if (stored.seconds      !== undefined) secondsInput.value      = stored.seconds;
+  if (stored.autoRefresh  !== undefined) chkAutoRefresh.checked  = stored.autoRefresh;
 
   // Render tabs
   tabListEl.innerHTML = '';
@@ -171,15 +173,18 @@ toggleBtn.addEventListener('click', async () => {
     }
     if (selectedTabIds.length < 2) return;
 
+    const autoRefresh = chkAutoRefresh.checked;
+
     // Persist settings so we can restore them next time
     await chrome.storage.local.set({
       selectedTabIds,
       hours:   hoursInput.value,
       minutes: minutesInput.value,
       seconds: secondsInput.value,
+      autoRefresh,
     });
 
-    await chrome.runtime.sendMessage({ action: 'start', tabIds: selectedTabIds, intervalMs });
+    await chrome.runtime.sendMessage({ action: 'start', tabIds: selectedTabIds, intervalMs, autoRefresh });
     setUIRunning(true);
   }
 });

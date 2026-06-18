@@ -1,9 +1,10 @@
 'use strict';
 
 // ─── State ────────────────────────────────────────────────────────────────────
-let switchTimer   = null;
+let switchTimer    = null;
 let keepAliveTimer = null;
 let currentTabIds  = [];
+let currentAutoRefresh = false;
 
 // ─── Keep-alive ───────────────────────────────────────────────────────────────
 // Prevents Chrome MV3 from terminating the Service Worker between tab switches.
@@ -26,10 +27,10 @@ function stopKeepAlive() {
 // If the SW is killed despite keep-alive, this alarm will wake it within 1 min
 // and restoreState() will restart the cycle.
 
-chrome.alarms.create('hitabs-keepalive', { periodInMinutes: 1 });
+chrome.alarms.create('mudaba-keepalive', { periodInMinutes: 1 });
 
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === 'hitabs-keepalive' && switchTimer === null) {
+  if (alarm.name === 'mudaba-keepalive' && switchTimer === null) {
     restoreState();
   }
 });
@@ -43,13 +44,19 @@ async function switchToNextTab() {
     const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!activeTab) return;
 
-    const currentIdx = currentTabIds.indexOf(activeTab.id);
-    const nextIdx    = currentIdx === -1 ? 0 : (currentIdx + 1) % currentTabIds.length;
+    const previousTabId = activeTab.id;
+    const currentIdx    = currentTabIds.indexOf(activeTab.id);
+    const nextIdx       = currentIdx === -1 ? 0 : (currentIdx + 1) % currentTabIds.length;
 
     await chrome.tabs.update(currentTabIds[nextIdx], { active: true });
+
+    // Auto-refresh: reload the tab we just left (only if it is part of the rotation)
+    if (currentAutoRefresh && currentTabIds.includes(previousTabId)) {
+      chrome.tabs.reload(previousTabId).catch(() => {});
+    }
   } catch (err) {
     // The tab was likely closed; remove it from the rotation.
-    console.warn('[HiTabs] Tab not found, removing from list:', err.message);
+    console.warn('[Mudaba] Tab not found, removing from list:', err.message);
     const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true }).catch(() => [null]);
     if (activeTab) {
       currentTabIds = currentTabIds.filter(id => id !== activeTab.id);
@@ -59,10 +66,11 @@ async function switchToNextTab() {
 
 // ─── Start / Stop ─────────────────────────────────────────────────────────────
 
-function startSwitching(tabIds, intervalMs) {
+function startSwitching(tabIds, intervalMs, autoRefresh = false) {
   stopSwitching();
-  currentTabIds = [...tabIds];
-  switchTimer   = setInterval(switchToNextTab, intervalMs);
+  currentTabIds      = [...tabIds];
+  currentAutoRefresh = autoRefresh;
+  switchTimer        = setInterval(switchToNextTab, intervalMs);
   startKeepAlive();
 }
 
@@ -82,9 +90,9 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     switch (message.action) {
 
       case 'start': {
-        const { tabIds, intervalMs } = message;
-        startSwitching(tabIds, intervalMs);
-        await chrome.storage.local.set({ isRunning: true, tabIds, intervalMs });
+        const { tabIds, intervalMs, autoRefresh = false } = message;
+        startSwitching(tabIds, intervalMs, autoRefresh);
+        await chrome.storage.local.set({ isRunning: true, tabIds, intervalMs, autoRefresh });
         sendResponse({ ok: true, isRunning: true });
         break;
       }
@@ -114,12 +122,12 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
 async function restoreState() {
   try {
-    const data = await chrome.storage.local.get(['isRunning', 'tabIds', 'intervalMs']);
+    const data = await chrome.storage.local.get(['isRunning', 'tabIds', 'intervalMs', 'autoRefresh']);
     if (data.isRunning && Array.isArray(data.tabIds) && data.tabIds.length >= 2 && data.intervalMs > 0) {
-      startSwitching(data.tabIds, data.intervalMs);
+      startSwitching(data.tabIds, data.intervalMs, data.autoRefresh ?? false);
     }
   } catch (err) {
-    console.warn('[HiTabs] Could not restore state:', err.message);
+    console.warn('[Mudaba] Could not restore state:', err.message);
   }
 }
 
