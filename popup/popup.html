@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HiTabs</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+  <!-- ── Header ── -->
+  <header class="header">
+    <div class="header__logo">
+      <svg class="header__icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 4h7v7H4V4z" fill="currentColor" opacity=".9"/>
+        <path d="M13 4h7v7h-7V4z" fill="currentColor" opacity=".6"/>
+        <path d="M4 13h7v7H4v-7z" fill="currentColor" opacity=".6"/>
+        <path d="M13 13h7v7h-7v-7z" fill="currentColor" opacity=".9"/>
+        <path d="M12 8 L16 12 L12 16 L8 12 Z" fill="white" opacity=".95"/>
+      </svg>
+      <div>
+        <h1 class="header__title">HiTabs</h1>
+        <p class="header__subtitle">Auto Tab Switcher</p>
+      </div>
+    </div>
+    <span id="status-badge" class="badge badge--stopped">Parado</span>
+  </header>
+
+  <!-- ── Tab list ── -->
+  <section class="section">
+    <h2 class="section__title">
+      Guias para alternar
+      <button id="btn-select-all" class="link-btn" title="Selecionar / desmarcar todas">Todas</button>
+    </h2>
+    <div id="tab-list" class="tab-list" role="group" aria-label="Lista de guias"></div>
+    <p id="tab-hint" class="hint"></p>
+  </section>
+
+  <!-- ── Interval ── -->
+  <section class="section">
+    <h2 class="section__title">Intervalo de troca</h2>
+    <div class="interval-row">
+      <div class="interval-field">
+        <input id="inp-hours"   class="interval-input" type="number" min="0" max="23" value="0" aria-label="Horas" />
+        <span class="interval-label">h</span>
+      </div>
+      <span class="interval-sep">:</span>
+      <div class="interval-field">
+        <input id="inp-minutes" class="interval-input" type="number" min="0" max="59" value="0" aria-label="Minutos" />
+        <span class="interval-label">min</span>
+      </div>
+      <span class="interval-sep">:</span>
+      <div class="interval-field">
+        <input id="inp-seconds" class="interval-input" type="number" min="0" max="59" value="5" aria-label="Segundos" />
+        <span class="interval-label">seg</span>
+      </div>
+    </div>
+    <p id="interval-hint" class="hint hint--error" hidden>⚠ O intervalo mínimo é 1 segundo.</p>
+  </section>
+
+  <!-- ── Footer / CTA ── -->
+  <footer class="footer">
+    <button id="toggle-btn" class="btn btn--start" disabled>
+      <span id="btn-icon" class="btn__icon" aria-hidden="true">▶</span>
+      <span id="btn-text">Iniciar</span>
+    </button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
