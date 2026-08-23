@@ -30,12 +30,22 @@ function getIntervalMs() {
   return (h * 3_600 + m * 60 + s) * 1_000;
 }
 
+/** True when the current selection + auto-refresh combo is enough to start. */
+function hasValidSelection() {
+  const count = getSelectedTabIds().length;
+  return count >= 2 || (count === 1 && chkAutoRefresh.checked);
+}
+
 /** Updates the tab count hint and the toggle button's disabled state. */
 function updateTabHint() {
   const count = getSelectedTabIds().length;
 
-  if (count < 2) {
-    tabHintEl.textContent = '⚠ Selecione ao menos 2 guias para iniciar.';
+  if (count === 0) {
+    tabHintEl.textContent = '⚠ Selecione ao menos 1 guia para iniciar.';
+  } else if (count === 1) {
+    tabHintEl.textContent = chkAutoRefresh.checked
+      ? '1 guia selecionada (apenas atualização automática).'
+      : '⚠ Com 1 guia selecionada, ative "Atualizar automaticamente" para iniciar.';
   } else {
     tabHintEl.textContent = `${count} guia${count !== 1 ? 's' : ''} selecionada${count !== 1 ? 's' : ''}.`;
   }
@@ -45,9 +55,8 @@ function updateTabHint() {
 
 /** Enables or disables the main button based on current selections. */
 function refreshToggleState() {
-  const hasEnoughTabs = getSelectedTabIds().length >= 2;
-  const hasInterval   = getIntervalMs() >= 1_000;
-  toggleBtn.disabled  = !hasEnoughTabs || !hasInterval;
+  const hasInterval  = getIntervalMs() >= 1_000;
+  toggleBtn.disabled = !hasValidSelection() || !hasInterval;
 }
 
 // ── UI state (running / stopped) ──────────────────────────────────────────────
@@ -143,6 +152,8 @@ btnSelectAll.addEventListener('click', () => {
   updateTabHint();
 });
 
+chkAutoRefresh.addEventListener('change', updateTabHint);
+
 // ── Interval validation ───────────────────────────────────────────────────────
 
 [hoursInput, minutesInput, secondsInput].forEach(input => {
@@ -171,7 +182,7 @@ toggleBtn.addEventListener('click', async () => {
       intervalHint.hidden = false;
       return;
     }
-    if (selectedTabIds.length < 2) return;
+    if (!hasValidSelection()) return;
 
     const autoRefresh = chkAutoRefresh.checked;
 

@@ -64,13 +64,29 @@ async function switchToNextTab() {
   }
 }
 
+// Single-tab mode: nothing to switch to, just reload the tab in place.
+async function refreshSingleTab() {
+  if (currentTabIds.length !== 1) return;
+  chrome.tabs.reload(currentTabIds[0]).catch((err) => {
+    console.warn('[Mudaba] Could not refresh tab:', err.message);
+  });
+}
+
+function tick() {
+  if (currentTabIds.length >= 2) {
+    switchToNextTab();
+  } else if (currentTabIds.length === 1 && currentAutoRefresh) {
+    refreshSingleTab();
+  }
+}
+
 // ─── Start / Stop ─────────────────────────────────────────────────────────────
 
 function startSwitching(tabIds, intervalMs, autoRefresh = false) {
   stopSwitching();
   currentTabIds      = [...tabIds];
   currentAutoRefresh = autoRefresh;
-  switchTimer        = setInterval(switchToNextTab, intervalMs);
+  switchTimer        = setInterval(tick, intervalMs);
   startKeepAlive();
 }
 
@@ -123,8 +139,11 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 async function restoreState() {
   try {
     const data = await chrome.storage.local.get(['isRunning', 'tabIds', 'intervalMs', 'autoRefresh']);
-    if (data.isRunning && Array.isArray(data.tabIds) && data.tabIds.length >= 2 && data.intervalMs > 0) {
-      startSwitching(data.tabIds, data.intervalMs, data.autoRefresh ?? false);
+    const autoRefresh = data.autoRefresh ?? false;
+    const validTabCount = Array.isArray(data.tabIds) &&
+      (data.tabIds.length >= 2 || (data.tabIds.length === 1 && autoRefresh));
+    if (data.isRunning && validTabCount && data.intervalMs > 0) {
+      startSwitching(data.tabIds, data.intervalMs, autoRefresh);
     }
   } catch (err) {
     console.warn('[Mudaba] Could not restore state:', err.message);
