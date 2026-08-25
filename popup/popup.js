@@ -13,6 +13,59 @@ const minutesInput   = document.getElementById('inp-minutes');
 const secondsInput   = document.getElementById('inp-seconds');
 const intervalHint   = document.getElementById('interval-hint');
 const chkAutoRefresh = document.getElementById('chk-auto-refresh');
+const languageButtons = document.querySelectorAll('.language-btn');
+
+const translations = {
+  en: {
+    subtitle: 'Tab Switcher', languageSelector: 'Language', tabsTitle: 'Tabs to switch',
+    selectAllTitle: 'Select / deselect all', all: 'All', none: 'None', tabListLabel: 'Tab list',
+    intervalTitle: 'Switch interval', hours: 'Hours', minutes: 'Minutes', seconds: 'Seconds',
+    secondsShort: 'sec', intervalError: '⚠ The minimum interval is 1 second.', optionsTitle: 'Options',
+    autoRefreshLabel: 'Auto-refresh after leaving a tab', autoRefreshDescription: 'Reloads the previous tab after each switch. With only 1 tab selected, reloads it at the chosen interval without switching.',
+    autoRefreshTitle: 'Enable auto-refresh', stopped: 'Stopped', running: 'Running', start: 'Start', stop: 'Stop',
+    noTabs: 'No tabs found.', untitled: '(untitled)', selectOne: '⚠ Select at least 1 tab to start.',
+    oneTabRefresh: '1 tab selected (auto-refresh only).', oneTabNeedsRefresh: '⚠ With 1 tab selected, enable auto-refresh to start.',
+    tabsSelected: count => `${count} tabs selected.`,
+  },
+  'pt-BR': {
+    subtitle: 'Mudador de Aba', languageSelector: 'Idioma', tabsTitle: 'Guias para alternar',
+    selectAllTitle: 'Selecionar / desmarcar todas', all: 'Todas', none: 'Nenhuma', tabListLabel: 'Lista de guias',
+    intervalTitle: 'Intervalo de troca', hours: 'Horas', minutes: 'Minutos', seconds: 'Segundos',
+    secondsShort: 'seg', intervalError: '⚠ O intervalo mínimo é 1 segundo.', optionsTitle: 'Opções',
+    autoRefreshLabel: 'Auto-refresh ao sair da guia', autoRefreshDescription: 'Recarrega a guia anterior após cada troca. Com apenas 1 guia selecionada, recarrega essa guia no intervalo definido (sem alternar).',
+    autoRefreshTitle: 'Ativar auto-refresh', stopped: 'Parado', running: 'Rodando', start: 'Iniciar', stop: 'Parar',
+    noTabs: 'Nenhuma guia encontrada.', untitled: '(sem título)', selectOne: '⚠ Selecione ao menos 1 guia para iniciar.',
+    oneTabRefresh: '1 guia selecionada (apenas atualização automática).', oneTabNeedsRefresh: '⚠ Com 1 guia selecionada, ative o auto-refresh para iniciar.',
+    tabsSelected: count => `${count} guias selecionadas.`,
+  },
+};
+
+let currentLanguage = 'en';
+let isRunning = false;
+
+function t(key, ...args) {
+  const value = translations[currentLanguage][key];
+  return typeof value === 'function' ? value(...args) : value;
+}
+
+function applyTranslations() {
+  document.documentElement.lang = currentLanguage;
+  document.querySelectorAll('[data-i18n]').forEach(element => {
+    element.textContent = t(element.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach(element => {
+    element.title = t(element.dataset.i18nTitle);
+  });
+  document.querySelectorAll('[data-i18n-aria-label]').forEach(element => {
+    element.setAttribute('aria-label', t(element.dataset.i18nAriaLabel));
+  });
+  languageButtons.forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.language === currentLanguage));
+  });
+  btnSelectAll.textContent = t(allSelected ? 'all' : 'none');
+  setUIRunning(isRunning);
+  updateTabHint();
+}
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -41,13 +94,13 @@ function updateTabHint() {
   const count = getSelectedTabIds().length;
 
   if (count === 0) {
-    tabHintEl.textContent = '⚠ Selecione ao menos 1 guia para iniciar.';
+    tabHintEl.textContent = t('selectOne');
   } else if (count === 1) {
     tabHintEl.textContent = chkAutoRefresh.checked
-      ? '1 guia selecionada (apenas atualização automática).'
-      : '⚠ Com 1 guia selecionada, ative "Atualizar automaticamente" para iniciar.';
+      ? t('oneTabRefresh')
+      : t('oneTabNeedsRefresh');
   } else {
-    tabHintEl.textContent = `${count} guia${count !== 1 ? 's' : ''} selecionada${count !== 1 ? 's' : ''}.`;
+    tabHintEl.textContent = t('tabsSelected', count);
   }
 
   refreshToggleState();
@@ -62,18 +115,19 @@ function refreshToggleState() {
 // ── UI state (running / stopped) ──────────────────────────────────────────────
 
 function setUIRunning(running) {
+  isRunning = running;
   if (running) {
     btnIcon.textContent = '⏹';
-    btnText.textContent = 'Parar';
+    btnText.textContent = t('stop');
     toggleBtn.classList.replace('btn--start', 'btn--stop');
-    statusBadge.textContent = 'Rodando';
+    statusBadge.textContent = t('running');
     statusBadge.className   = 'badge badge--running';
     toggleBtn.disabled = false;
   } else {
     btnIcon.textContent = '▶';
-    btnText.textContent = 'Iniciar';
+    btnText.textContent = t('start');
     toggleBtn.classList.replace('btn--stop', 'btn--start');
-    statusBadge.textContent = 'Parado';
+    statusBadge.textContent = t('stopped');
     statusBadge.className   = 'badge badge--stopped';
     refreshToggleState();
   }
@@ -100,7 +154,10 @@ async function loadTabs() {
   tabListEl.innerHTML = '';
 
   if (tabs.length === 0) {
-    tabListEl.innerHTML = '<p class="tab-list-empty">Nenhuma guia encontrada.</p>';
+    const emptyMessage = document.createElement('p');
+    emptyMessage.className = 'tab-list-empty';
+    emptyMessage.textContent = t('noTabs');
+    tabListEl.appendChild(emptyMessage);
     updateTabHint();
     return;
   }
@@ -127,7 +184,7 @@ async function loadTabs() {
 
     const titleSpan = document.createElement('span');
     titleSpan.className   = 'tab-title';
-    titleSpan.textContent = tab.title || tab.url || '(sem título)';
+    titleSpan.textContent = tab.title || tab.url || t('untitled');
     titleSpan.title       = tab.title || tab.url || '';
 
     label.appendChild(checkbox);
@@ -136,6 +193,8 @@ async function loadTabs() {
     tabListEl.appendChild(label);
   });
 
+  allSelected = [...tabListEl.querySelectorAll('input[type="checkbox"]')].every(cb => cb.checked);
+  btnSelectAll.textContent = t(allSelected ? 'all' : 'none');
   updateTabHint();
 }
 
@@ -148,11 +207,19 @@ btnSelectAll.addEventListener('click', () => {
   tabListEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
     cb.checked = allSelected;
   });
-  btnSelectAll.textContent = allSelected ? 'Todas' : 'Nenhuma';
+  btnSelectAll.textContent = t(allSelected ? 'all' : 'none');
   updateTabHint();
 });
 
 chkAutoRefresh.addEventListener('change', updateTabHint);
+
+languageButtons.forEach(button => {
+  button.addEventListener('click', async () => {
+    currentLanguage = button.dataset.language;
+    await chrome.storage.local.set({ language: currentLanguage });
+    applyTranslations();
+  });
+});
 
 // ── Interval validation ───────────────────────────────────────────────────────
 
@@ -203,6 +270,9 @@ toggleBtn.addEventListener('click', async () => {
 // ── Init ──────────────────────────────────────────────────────────────────────
 
 async function init() {
+  const { language } = await chrome.storage.local.get('language');
+  currentLanguage = translations[language] ? language : 'en';
+  applyTranslations();
   await loadTabs();
 
   try {

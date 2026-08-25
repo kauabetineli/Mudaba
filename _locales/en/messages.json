@@ -1,0 +1,8 @@
+{
+  "appName": {
+    "message": "Mudaba"
+  },
+  "appDescription": {
+    "message": "Automatically switches between selected tabs at configurable intervals."
+  }
+}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -20,53 +20,59 @@
       </svg>
       <div>
         <h1 class="header__title">Mudaba</h1>
-        <p class="header__subtitle">Mudador de Aba</p>
+        <p class="header__subtitle" data-i18n="subtitle">Tab Switcher</p>
       </div>
     </div>
-    <span id="status-badge" class="badge badge--stopped">Parado</span>
+    <div class="header__actions">
+      <div class="language-switcher" role="group" aria-label="Language" data-i18n-aria-label="languageSelector">
+        <button type="button" class="language-btn" data-language="en" aria-pressed="true">EN</button>
+        <button type="button" class="language-btn" data-language="pt-BR" aria-pressed="false">PT</button>
+      </div>
+      <span id="status-badge" class="badge badge--stopped">Stopped</span>
+    </div>
   </header>
 
   <!-- ── Tab list ── -->
   <section class="section">
     <h2 class="section__title">
-      Guias para alternar
-      <button id="btn-select-all" class="link-btn" title="Selecionar / desmarcar todas">Todas</button>
+      <span data-i18n="tabsTitle">Tabs to switch</span>
+      <button id="btn-select-all" class="link-btn" title="Select / deselect all" data-i18n-title="selectAllTitle">All</button>
     </h2>
-    <div id="tab-list" class="tab-list" role="group" aria-label="Lista de guias"></div>
+    <div id="tab-list" class="tab-list" role="group" aria-label="Tab list" data-i18n-aria-label="tabListLabel"></div>
     <p id="tab-hint" class="hint"></p>
   </section>
 
   <!-- ── Interval ── -->
   <section class="section">
-    <h2 class="section__title">Intervalo de troca</h2>
+    <h2 class="section__title" data-i18n="intervalTitle">Switch interval</h2>
     <div class="interval-row">
       <div class="interval-field">
-        <input id="inp-hours"   class="interval-input" type="number" min="0" max="23" value="0" aria-label="Horas" />
+        <input id="inp-hours"   class="interval-input" type="number" min="0" max="23" value="0" aria-label="Hours" data-i18n-aria-label="hours" />
         <span class="interval-label">h</span>
       </div>
       <span class="interval-sep">:</span>
       <div class="interval-field">
-        <input id="inp-minutes" class="interval-input" type="number" min="0" max="59" value="0" aria-label="Minutos" />
+        <input id="inp-minutes" class="interval-input" type="number" min="0" max="59" value="0" aria-label="Minutes" data-i18n-aria-label="minutes" />
         <span class="interval-label">min</span>
       </div>
       <span class="interval-sep">:</span>
       <div class="interval-field">
-        <input id="inp-seconds" class="interval-input" type="number" min="0" max="59" value="5" aria-label="Segundos" />
-        <span class="interval-label">seg</span>
+        <input id="inp-seconds" class="interval-input" type="number" min="0" max="59" value="5" aria-label="Seconds" data-i18n-aria-label="seconds" />
+        <span class="interval-label" data-i18n="secondsShort">sec</span>
       </div>
     </div>
-    <p id="interval-hint" class="hint hint--error" hidden>⚠ O intervalo mínimo é 1 segundo.</p>
+    <p id="interval-hint" class="hint hint--error" data-i18n="intervalError" hidden>⚠ The minimum interval is 1 second.</p>
   </section>
 
   <!-- ── Options ── -->
   <section class="section">
-    <h2 class="section__title">Opções</h2>
+    <h2 class="section__title" data-i18n="optionsTitle">Options</h2>
     <div class="option-row">
       <div class="option-info">
-        <span class="option-label">Auto-refresh ao sair da guia</span>
-        <span class="option-desc">Recarrega a guia anterior após cada troca. Com apenas 1 guia selecionada, recarrega essa guia no intervalo definido (sem alternar).</span>
+        <span class="option-label" data-i18n="autoRefreshLabel">Auto-refresh after leaving a tab</span>
+        <span class="option-desc" data-i18n="autoRefreshDescription">Reloads the previous tab after each switch. With only 1 tab selected, reloads it at the chosen interval without switching.</span>
       </div>
-      <label class="toggle" title="Ativar auto-refresh">
+      <label class="toggle" title="Enable auto-refresh" data-i18n-title="autoRefreshTitle">
         <input type="checkbox" id="chk-auto-refresh" />
         <span class="toggle__track"><span class="toggle__thumb"></span></span>
       </label>
@@ -77,7 +83,7 @@
   <footer class="footer">
     <button id="toggle-btn" class="btn btn--start" disabled>
       <span id="btn-icon" class="btn__icon" aria-hidden="true">▶</span>
-      <span id="btn-text">Iniciar</span>
+      <span id="btn-text">Start</span>
     </button>
   </footer>
 
